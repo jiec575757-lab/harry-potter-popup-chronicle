@@ -1,13 +1,13 @@
 /* ==========================================================================
-   HARRY POTTER — 9-SCENE PAPERCRAFT POP-UP CHRONICLE (v5 · Cinema Edition)
-   Live Native-HARRY-POTTER Scene I Pop-Up Video + Seamless Scenes II–IX
+   HARRY POTTER — 9-SCENE PAPERCRAFT POP-UP CHRONICLE (v6 · Mobile Landscape Edition)
+   Auto Mobile Landscape · Snappy Scene I Cinema Video · Curved Native-Blend Ribbons
    No Cover Page · Zero CYF · Zero Sticker Overlays · Auto-Detects MP4 Videos
    ========================================================================== */
 
 (() => {
   'use strict';
 
-  const ASSET_DIR = './assets/hp-v5';
+  const ASSET_DIR = './assets/hp-v6';
 
   const PAGES = [
     {
@@ -208,18 +208,57 @@
   window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
   window.addEventListener('keydown', unlockAudioOnce, { once: true });
 
+  /* ---------- Automatic Mobile Landscape Mode & Coordinate Mapping ---------- */
+  function syncViewportOrientation() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isPortraitPhone = vw < vh && vw <= 920;
+    const isMobileLandscape = Math.min(vw, vh) <= 560;
+    document.body.classList.toggle('is-portrait-landscape', isPortraitPhone);
+    document.body.classList.toggle('is-mobile-landscape', isMobileLandscape);
+  }
+
+  function isPortraitRotated() {
+    return document.body.classList.contains('is-portrait-landscape');
+  }
+
+  function getStageSize() {
+    if (isPortraitRotated()) {
+      return { w: window.innerHeight, h: window.innerWidth };
+    }
+    return { w: window.innerWidth, h: window.innerHeight };
+  }
+
+  function toStagePoint(clientX, clientY) {
+    if (isPortraitRotated()) {
+      return { x: clientY, y: window.innerWidth - clientX };
+    }
+    return { x: clientX, y: clientY };
+  }
+
   /* ---------- Exact Aspect-Locked Media Frame ---------- */
   function syncMediaFrameSize() {
-    const pw = dioramaPlate.clientWidth || window.innerWidth;
-    const ph = dioramaPlate.clientHeight || window.innerHeight;
+    syncViewportOrientation();
+    const stage = getStageSize();
+    const pw = dioramaPlate.clientWidth || stage.w;
+    const ph = dioramaPlate.clientHeight || stage.h;
     const aspect = (!sceneVideo.hidden && sceneVideo.videoWidth && sceneVideo.videoHeight)
       ? (sceneVideo.videoWidth / sceneVideo.videoHeight)
       : (16 / 9);
-    let fw = pw;
-    let fh = pw / aspect;
-    if (fh < ph) {
+    const isMobile = document.body.classList.contains('is-mobile-landscape');
+
+    let fw, fh;
+    if (isMobile && (pw / ph) > aspect) {
+      // Ultra-wide mobile screens (e.g. 19.5:9 / 20:9): preserve 100% vertical height so top arch & bottom HARRY POTTER ribbon are NEVER cropped!
       fh = ph;
       fw = ph * aspect;
+    } else {
+      fw = pw;
+      fh = pw / aspect;
+      if (fh < ph) {
+        fh = ph;
+        fw = ph * aspect;
+      }
     }
     mediaFrame.style.width = `${Math.ceil(fw)}px`;
     mediaFrame.style.height = `${Math.ceil(fh)}px`;
@@ -512,7 +551,8 @@
       btn.setAttribute('aria-label', hs.toast);
       btn.addEventListener('click', (e) => {
         playMagicChime();
-        spawnBurst(e.clientX, e.clientY, hs.palette || 'gold', 30);
+        const pt = toStagePoint(e.clientX, e.clientY);
+        spawnBurst(pt.x, pt.y, hs.palette || 'gold', 30);
         showToast(hs.toast);
       });
       hotspotLayer.appendChild(btn);
@@ -576,22 +616,47 @@
     else resolvedSrc[currentPage] = url;
     updateNavigationStatuses();
     renderScene(currentPage);
-    showToast(`✨ Previewing on Scene ${pg.roman}! Save as assets/hp-v5/${pg.fileStem}.${isVid ? 'mp4' : 'jpg'}`);
+    showToast(`✨ Previewing on Scene ${pg.roman}! Save as assets/hp-v6/${pg.fileStem}.${isVid ? 'mp4' : 'jpg'}`);
   });
+
+  /* ---------- Touch Swipe Navigation (Landscape-Axis Aware) ---------- */
+  let touchStartPt = null;
+  window.addEventListener('touchstart', (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    if (e.target && e.target.closest && e.target.closest('button, aside')) return;
+    touchStartPt = toStagePoint(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (!touchStartPt || !e.changedTouches || !e.changedTouches.length) return;
+    const endPt = toStagePoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    const dx = endPt.x - touchStartPt.x;
+    const dy = endPt.y - touchStartPt.y;
+    touchStartPt = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stopTour();
+      if (dx < 0) goToPage(currentPage + 1);
+      else goToPage(currentPage - 1);
+    }
+  }, { passive: true });
 
   /* ---------- 2.5D Parallax & Living Per-Scene Particle VFX ---------- */
   let tMX = 0, tMY = 0, cMX = 0, cMY = 0;
   window.addEventListener('pointermove', (e) => {
-    tMX = (e.clientX / window.innerWidth - 0.5) * 2;
-    tMY = (e.clientY / window.innerHeight - 0.5) * 2;
+    const st = getStageSize();
+    const pt = toStagePoint(e.clientX, e.clientY);
+    tMX = (pt.x / Math.max(1, st.w) - 0.5) * 2;
+    tMY = (pt.y / Math.max(1, st.h) - 0.5) * 2;
   });
 
   function resizeCanvas() {
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
+    syncViewportOrientation();
+    const st = getStageSize();
+    fxCanvas.width = st.w;
+    fxCanvas.height = st.h;
     syncMediaFrameSize();
   }
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
   resizeCanvas();
 
   let fxMode = 'steam';

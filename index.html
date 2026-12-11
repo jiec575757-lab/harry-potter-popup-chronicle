@@ -2,131 +2,135 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
   <title>HARRY POTTER — Papercraft Pop-Up Chronicle</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="preload" as="video" href="./assets/hp-v5/page-01.mp4" type="video/mp4" />
-  <link rel="stylesheet" href="./css/hp-cinema-10scenes.css?v=9" />
+  <link rel="preload" as="video" href="./assets/hp-v6/page-01.mp4" type="video/mp4" />
+  <link rel="stylesheet" href="./css/hp-chronicle-v6.css?v=1" />
 </head>
 <body>
 
-  <!-- Top Cinema HUD (Pure Harry Potter Collector's Edition v5 · Live Scene I Video · Zero CYF) -->
-  <header class="hud-top">
-    <div class="brand-badge">
-      <span class="brand-crest">⚡ HARRY POTTER</span>
-      <span class="brand-sep"></span>
-      <span class="brand-sub">PAPERCRAFT POP-UP CHRONICLE</span>
-    </div>
-
-    <div class="hud-controls">
-      <button id="btn-replay-video" class="hud-btn" type="button" title="Replay this scene's pop-up video with sound" hidden>
-        <span>↻</span>
-        <span>Replay Video</span>
-      </button>
-      <button id="btn-tour" class="hud-btn" type="button" title="Auto-play through all 9 Harry Potter papercraft scenes">
-        <span id="tour-icon">▶</span>
-        <span id="tour-label">Story Tour</span>
-      </button>
-      <button id="btn-chapters" class="hud-btn" type="button" aria-expanded="false" aria-controls="chapter-drawer">
-        <span>📖</span>
-        <span>9 Scenes</span>
-        <span id="loaded-pill" class="loaded-pill">9 / 9</span>
-      </button>
-      <button id="btn-hotspots" class="hud-btn" type="button" title="Highlight interactive magic hotspots">
-        <span>✦</span>
-        <span>Magic Spots</span>
-      </button>
-      <button id="btn-sound" class="hud-btn is-on" type="button" title="Toggle page-turn, video & spell audio">
-        <span id="sound-icon">♪</span>
-        <span>Sound</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- 9-Scene Chapter Drawer -->
-  <aside id="chapter-drawer" class="chapter-drawer" hidden>
-    <div class="drawer-head">
-      <div>
-        <div class="drawer-kicker">NINE INDEPENDENT WIZARDING SCENES</div>
-        <h2 class="drawer-title">Harry Potter Pop-Up Chronicle</h2>
+  <div id="app-shell" class="app-shell">
+    <!-- Top Cinema HUD (Pure Harry Potter Collector's Edition v6 · Mobile Auto-Landscape · Zero CYF) -->
+    <header class="hud-top">
+      <div class="brand-badge">
+        <span class="brand-crest">⚡ HARRY POTTER</span>
+        <span class="brand-sep"></span>
+        <span class="brand-sub">PAPERCRAFT POP-UP CHRONICLE</span>
       </div>
-      <button id="btn-close-drawer" class="drawer-close" type="button" aria-label="Close">✕</button>
-    </div>
-    <div class="drawer-subnote">
-      Scene I plays live pop-up cinema video. Drop future <code>page-02.mp4</code>–<code>page-09.mp4</code> into <code>assets/hp-v5/</code> to upgrade more scenes automatically.
-    </div>
-    <div id="drawer-list" class="drawer-list"></div>
-  </aside>
 
-  <!-- Main Stage (Opens Directly Into Live Scene I Pop-Up Video — Zero Cover, Zero Stickers) -->
-  <main id="stage-root" class="stage-root">
+      <div class="hud-controls">
+        <button id="btn-replay-video" class="hud-btn" type="button" title="Replay this scene's pop-up video with sound" hidden>
+          <span>↻</span>
+          <span>Replay Video</span>
+        </button>
+        <button id="btn-tour" class="hud-btn" type="button" title="Auto-play through all 9 Harry Potter papercraft scenes">
+          <span id="tour-icon">▶</span>
+          <span id="tour-label">Story Tour</span>
+        </button>
+        <button id="btn-chapters" class="hud-btn" type="button" aria-expanded="false" aria-controls="chapter-drawer">
+          <span>📖</span>
+          <span>9 Scenes</span>
+          <span id="loaded-pill" class="loaded-pill">9 / 9</span>
+        </button>
+        <button id="btn-hotspots" class="hud-btn" type="button" title="Highlight interactive magic hotspots">
+          <span>✦</span>
+          <span>Magic Spots</span>
+        </button>
+        <button id="btn-sound" class="hud-btn is-on" type="button" title="Toggle page-turn, video & spell audio">
+          <span id="sound-icon">♪</span>
+          <span>Sound</span>
+        </button>
+      </div>
+    </header>
 
-    <section id="cinema-stage" class="cinema-stage is-active" aria-label="Harry Potter Cinema Papercraft Diorama Stage">
-      <div id="parallax-rig" class="parallax-rig">
-        <div id="diorama-plate" class="diorama-plate">
-          <div id="media-frame" class="media-frame">
-            <img id="scene-image" class="scene-image" src="" alt="" />
-            <video id="scene-video" class="scene-video" playsinline preload="auto" hidden></video>
-            <div id="hotspot-layer" class="hotspot-layer"></div>
+    <!-- 9-Scene Chapter Drawer -->
+    <aside id="chapter-drawer" class="chapter-drawer" hidden>
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-kicker">NINE INDEPENDENT WIZARDING SCENES</div>
+          <h2 class="drawer-title">Harry Potter Pop-Up Chronicle</h2>
+        </div>
+        <button id="btn-close-drawer" class="drawer-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-subnote">
+        Scene I plays live pop-up cinema video. Swipe or use arrows to turn pages across all 9 wizarding papercraft dioramas.
+      </div>
+      <div id="drawer-list" class="drawer-list"></div>
+    </aside>
+
+    <!-- Main Stage (Opens Directly Into Live Scene I Pop-Up Video — Zero Cover, Zero Stickers) -->
+    <main id="stage-root" class="stage-root">
+
+      <section id="cinema-stage" class="cinema-stage is-active" aria-label="Harry Potter Cinema Papercraft Diorama Stage">
+        <div id="parallax-rig" class="parallax-rig">
+          <div id="diorama-plate" class="diorama-plate">
+            <div id="media-frame" class="media-frame">
+              <img id="scene-image" class="scene-image" src="" alt="" />
+              <video id="scene-video" class="scene-video" playsinline webkit-playsinline preload="auto" hidden></video>
+              <div id="hotspot-layer" class="hotspot-layer"></div>
+            </div>
+            <div id="scene-lights" class="scene-lights" aria-hidden="true"></div>
           </div>
-          <div id="scene-lights" class="scene-lights" aria-hidden="true"></div>
+        </div>
+
+        <!-- 3D Parchment Page-Turn Sweep -->
+        <div id="page-turn-fx" class="page-turn-fx" aria-hidden="true">
+          <div class="turn-sheet"></div>
+        </div>
+
+        <!-- Bottom-Left Storybook Folio Plaque -->
+        <div id="folio-plaque" class="folio-plaque">
+          <div class="folio-head">
+            <span id="folio-roman" class="folio-roman">I</span>
+            <span id="folio-movie" class="folio-movie">PHILOSOPHER'S STONE · SCENE I</span>
+          </div>
+          <h2 id="folio-title" class="folio-title">Platform 9¾ · The Hogwarts Express</h2>
+          <p id="folio-sub" class="folio-sub">Scarlet steam locomotive 5972 departs King's Cross beneath Victorian iron arches.</p>
+
+          <!-- Finale Buttons (Visible ONLY on Final Scene IX) -->
+          <div id="folio-finale-actions" class="folio-actions" hidden>
+            <button id="btn-finale-cast" class="finale-btn primary" type="button">🪄 Mischief Managed · Cast Finale</button>
+            <button id="btn-restart-book" class="finale-btn" type="button">↺ Back to Scene I</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drag-and-Drop Visual Indicator -->
+      <div id="drop-banner" class="drop-banner" hidden>
+        <div class="drop-banner-inner">
+          <span>🎬</span>
+          <strong id="drop-banner-title">Drop Video or Image to Preview on Current Scene</strong>
         </div>
       </div>
 
-      <!-- 3D Parchment Page-Turn Sweep -->
-      <div id="page-turn-fx" class="page-turn-fx" aria-hidden="true">
-        <div class="turn-sheet"></div>
+      <!-- Living Per-Page Atmospheric VFX Canvas -->
+      <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Left / Right Page Arrows -->
+      <button id="btn-prev" class="nav-arrow prev" type="button" aria-label="Previous Scene">‹</button>
+      <button id="btn-next" class="nav-arrow next" type="button" aria-label="Next Scene">›</button>
+
+      <!-- Interactive Magic Toast -->
+      <div id="spell-toast" class="spell-toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Bottom 9-Scene Roman Numeral Stepper -->
+    <footer class="hud-bottom">
+      <div class="bottom-info">
+        <span id="bottom-title">Scene I · Platform 9¾ · The Hogwarts Express</span>
+        <span id="bottom-counter" class="bottom-counter">01 / 09</span>
       </div>
+      <nav id="dot-stepper" class="dot-stepper" aria-label="9 Wizarding Scenes"></nav>
+      <div class="bottom-hint">← → Turn Pages · R Replay Video · Click Scene Elements for Magic</div>
+    </footer>
+  </div>
 
-      <!-- Bottom-Left Storybook Folio Plaque -->
-      <div id="folio-plaque" class="folio-plaque">
-        <div class="folio-head">
-          <span id="folio-roman" class="folio-roman">I</span>
-          <span id="folio-movie" class="folio-movie">PHILOSOPHER'S STONE · SCENE I</span>
-        </div>
-        <h2 id="folio-title" class="folio-title">Platform 9¾ · The Hogwarts Express</h2>
-        <p id="folio-sub" class="folio-sub">Scarlet steam locomotive 5972 departs King's Cross beneath Victorian iron arches.</p>
-
-        <!-- Finale Buttons (Visible ONLY on Final Scene IX) -->
-        <div id="folio-finale-actions" class="folio-actions" hidden>
-          <button id="btn-finale-cast" class="finale-btn primary" type="button">🪄 Mischief Managed · Cast Finale</button>
-          <button id="btn-restart-book" class="finale-btn" type="button">↺ Back to Scene I</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Drag-and-Drop Visual Indicator -->
-    <div id="drop-banner" class="drop-banner" hidden>
-      <div class="drop-banner-inner">
-        <span>🎬</span>
-        <strong id="drop-banner-title">Drop Video or Image to Preview on Current Scene</strong>
-      </div>
-    </div>
-
-    <!-- Living Per-Page Atmospheric VFX Canvas -->
-    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
-
-    <!-- Left / Right Page Arrows -->
-    <button id="btn-prev" class="nav-arrow prev" type="button" aria-label="Previous Scene">‹</button>
-    <button id="btn-next" class="nav-arrow next" type="button" aria-label="Next Scene">›</button>
-
-    <!-- Interactive Magic Toast -->
-    <div id="spell-toast" class="spell-toast" role="status" aria-live="polite"></div>
-  </main>
-
-  <!-- Bottom 9-Scene Roman Numeral Stepper -->
-  <footer class="hud-bottom">
-    <div class="bottom-info">
-      <span id="bottom-title">Scene I · Platform 9¾ · The Hogwarts Express</span>
-      <span id="bottom-counter" class="bottom-counter">01 / 09</span>
-    </div>
-    <nav id="dot-stepper" class="dot-stepper" aria-label="9 Wizarding Scenes"></nav>
-    <div class="bottom-hint">← → Turn Pages · R Replay Video · Click Scene Elements for Magic</div>
-  </footer>
-
-  <script src="./js/hp-chronicle-v5.js?v=2"></script>
+  <script src="./js/hp-chronicle-v6.js?v=1"></script>
 </body>
 </html>
