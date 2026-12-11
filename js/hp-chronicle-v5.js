@@ -391,6 +391,20 @@
     loadedPill.textContent = `${readyCount} / ${PAGES.length}`;
   }
 
+  const POPUP_START_OFFSET = 0.22; // Skip initial static dead-air frames so unfolding begins immediately
+  const POPUP_FAST_RATE = 1.75;    // Snappy, crisp cardstock unfolding speed (0.22s -> 5.8s in ~3.2s)
+  const POPUP_FINALE_RATE = 1.08;  // Graceful ease-out for floating clouds & golden sparkles finale
+  const POPUP_FINALE_MARK = 5.8;
+
+  function applyPopupSpeedCurve() {
+    if (sceneVideo.hidden) return;
+    const target = sceneVideo.currentTime < POPUP_FINALE_MARK ? POPUP_FAST_RATE : POPUP_FINALE_RATE;
+    if (Math.abs(sceneVideo.playbackRate - target) > 0.02) {
+      sceneVideo.playbackRate = target;
+    }
+  }
+  sceneVideo.addEventListener('timeupdate', applyPopupSpeedCurve);
+
   function stopSceneVideo() {
     sceneVideo.pause();
     sceneVideo.classList.remove('is-ready');
@@ -403,17 +417,42 @@
     sceneVideo.hidden = false;
     sceneVideo.classList.remove('is-ready');
     sceneVideo.muted = !soundEnabled || !userHasInteracted;
-    sceneVideo.src = videoUrl;
-    sceneVideo.currentTime = 0;
-    sceneVideo.onloadedmetadata = () => syncMediaFrameSize();
-    sceneVideo.onloadeddata = () => {
+    if ('preservesPitch' in sceneVideo) sceneVideo.preservesPitch = true;
+    if ('webkitPreservesPitch' in sceneVideo) sceneVideo.webkitPreservesPitch = true;
+    sceneVideo.defaultPlaybackRate = POPUP_FAST_RATE;
+    sceneVideo.playbackRate = POPUP_FAST_RATE;
+
+    const startPlayback = () => {
       syncMediaFrameSize();
+      sceneVideo.playbackRate = POPUP_FAST_RATE;
       sceneVideo.classList.add('is-ready');
+      const p = sceneVideo.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          sceneVideo.muted = true;
+          sceneVideo.playbackRate = POPUP_FAST_RATE;
+          sceneVideo.play().catch(() => {});
+        });
+      }
+    };
+
+    sceneVideo.src = videoUrl;
+    sceneVideo.onloadedmetadata = () => {
+      syncMediaFrameSize();
+      if (sceneVideo.duration > 1.2) {
+        sceneVideo.currentTime = POPUP_START_OFFSET;
+      }
+      sceneVideo.playbackRate = POPUP_FAST_RATE;
+    };
+    sceneVideo.onloadeddata = startPlayback;
+    sceneVideo.oncanplay = () => {
+      if (!sceneVideo.classList.contains('is-ready')) startPlayback();
     };
     const p = sceneVideo.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
         sceneVideo.muted = true;
+        sceneVideo.playbackRate = POPUP_FAST_RATE;
         sceneVideo.play().catch(() => {});
       });
     }
@@ -747,7 +786,7 @@
 
   function scheduleTourNext() {
     if (!tourTimer) return;
-    const waitMs = resolvedVideo[currentPage] ? 10800 : 5200;
+    const waitMs = resolvedVideo[currentPage] ? 7200 : 5200;
     tourTimer = setTimeout(() => {
       if (currentPage < PAGES.length - 1) {
         goToPage(currentPage + 1);
