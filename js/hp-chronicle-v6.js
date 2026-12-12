@@ -7,7 +7,7 @@
 (() => {
   'use strict';
 
-  const ASSET_DIR = './assets/hp-v6';
+  const ASSET_DIR = './assets/hp-v6-fast';
 
   const PAGES = [
     {
@@ -293,7 +293,7 @@
 
     if (!Object.keys(foundMap).length) {
       PAGES.forEach(pg => {
-        foundMap[pg.fileStem] = `${ASSET_DIR}/${pg.fileStem}.jpg`;
+        foundMap[pg.fileStem] = `${ASSET_DIR}/${pg.fileStem}.webp`;
       });
     }
     if (!foundVideoMap['page-01']) {
@@ -303,8 +303,6 @@
     PAGES.forEach(pg => {
       if (foundMap[pg.fileStem]) {
         resolvedSrc[pg.index] = foundMap[pg.fileStem];
-        const pre = new Image();
-        pre.src = resolvedSrc[pg.index];
       }
       if (foundVideoMap[pg.fileStem]) {
         resolvedVideo[pg.index] = foundVideoMap[pg.fileStem];
@@ -314,6 +312,24 @@
     updateNavigationStatuses();
     updateHUD(currentPage);
     renderScene(currentPage);
+  }
+
+  /* ---------- Smart On-Demand Adjacent Preloading (Never Competes With Scene I Startup!) ---------- */
+  const preloadedSet = new Set();
+  let preloadTimer = null;
+  function scheduleAdjacentPreload(idx) {
+    clearTimeout(preloadTimer);
+    const delayMs = idx === 0 ? 2200 : 350;
+    preloadTimer = setTimeout(() => {
+      [idx + 1, idx - 1].forEach(n => {
+        if (n >= 0 && n < PAGES.length && resolvedSrc[n] && !preloadedSet.has(n)) {
+          preloadedSet.add(n);
+          const pre = new Image();
+          pre.decoding = 'async';
+          pre.src = resolvedSrc[n];
+        }
+      });
+    }, delayMs);
   }
 
   /* ---------- Web Audio Cardstock & Spell Synthesizer ---------- */
@@ -537,8 +553,12 @@
     }
 
     if (videoSrc) {
+      sceneVideo.poster = src || '';
       playSceneVideo(videoSrc);
     }
+
+    preloadedSet.add(idx);
+    scheduleAdjacentPreload(idx);
 
     (pg.hotspots || []).forEach(hs => {
       const btn = document.createElement('button');

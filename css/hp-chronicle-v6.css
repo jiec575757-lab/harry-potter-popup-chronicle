@@ -4,9 +4,9 @@
    ========================================================================== */
 
 :root {
-  --font-display: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
-  --font-ui: 'Cinzel', Georgia, serif;
-  --font-body: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Palatino Linotype', 'Book Antiqua', 'Baskerville', 'Georgia', 'Times New Roman', serif;
+  --font-ui: 'Palatino Linotype', 'Book Antiqua', 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Georgia', 'Palatino Linotype', 'Cambria', 'Times New Roman', serif;
 
   --gold: #e6bf6f;
   --gold-bright: #fff1c2;
